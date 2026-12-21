@@ -3,18 +3,256 @@ from bisect import bisect_left, bisect_right
 from collections import defaultdict
 
 
+_BTREE_SERIAL_FORMAT = "btree-flat-v2"
+
+
 class BPlusTree:
     """B+ tree with duplicate keys, linked leaves, range scans and deletion.
 
     Deletion rebuilds the compact tree from its remaining leaf entries. This
     guarantees correct occupancy and separator keys, while keeping this
     educational implementation small and deterministic.
+
+    Serialization uses a versioned flat node table with integer node IDs
+    (`btree-flat-v2`) constructed and restored iteratively so that large
+    linked-leaf trees never hit Python's recursion limit during pickling.
+    Legacy nested-dict snapshots remain readable for backward compatibility.
     """
     def __init__(self, order=32):
         if order < 4:
             raise ValueError("B+ tree order must be >= 4")
         self.order = order
         self.root = {"leaf": True, "keys": [], "values": [], "children": [], "next": None}
+
+    def __getstate__(self):
+        """Serialize iteratively as a flat list of node records with integer IDs."""
+        node_ids = {}
+        ordered_nodes = []
+        stack = [self.root]
+        while stack:
+            node = stack.pop()
+            key = id(node)
+            if key in node_ids:
+                continue
+            node_ids[key] = len(ordered_nodes)
+            ordered_nodes.append(node)
+            if node["leaf"]:
+                nxt = node["next"]
+                if nxt is not None and id(nxt) not in node_ids:
+                    stack.append(nxt)
+            else:
+                for child in reversed(node["children"]):
+                    if id(child) not in node_ids:
+                        stack.append(child)
+
+        records = []
+        for node_id, node in enumerate(ordered_nodes):
+            if node["leaf"]:
+                nxt = node["next"]
+                records.append({
+                    "id": node_id,
+                    "leaf": True,
+                    "keys": list(node["keys"]),
+                    "values": [list(rids) for rids in node["values"]],
+                    "children": [],
+                    "next": node_ids[id(nxt)] if nxt is not None else None,
+                })
+            else:
+                records.append({
+                    "id": node_id,
+                    "leaf": False,
+                    "keys": list(node["keys"]),
+                    "values": [],
+                    "children": [node_ids[id(child)] for child in node["children"]],
+                    "next": None,
+                })
+
+        return {
+            "format": _BTREE_SERIAL_FORMAT,
+            "order": self.order,
+            "root_id": node_ids[id(self.root)],
+            "nodes": records,
+        }
+
+    def __setstate__(self, state):
+        """Restore iteratively from `btree-flat-v2` or a legacy nested-dict snapshot."""
+        if not isinstance(state, dict):
+            raise ValueError("invalid B+ tree serialized state: expected dict")
+
+        fmt = state.get("format")
+        if fmt == _BTREE_SERIAL_FORMAT:
+            order = state.get("order")
+            root_id = state.get("root_id")
+            raw_nodes = state.get("nodes")
+            if type(order) is not int or order < 4:
+                raise ValueError(f"invalid B+ tree order: {order!r}")
+            if type(root_id) is not int:
+                raise ValueError(f"invalid B+ tree root_id: {root_id!r}")
+            if not isinstance(raw_nodes, list) or not raw_nodes:
+                raise ValueError("invalid B+ tree nodes table: expected non-empty list")
+
+            nodes = {}
+            required_keys = {"id", "leaf", "keys", "values", "children", "next"}
+            for rec in raw_nodes:
+                if not isinstance(rec, dict) or not required_keys.issubset(rec):
+                    raise ValueError("invalid B+ tree node record")
+                nid = rec["id"]
+                if type(nid) is not int or nid in nodes:
+                    raise ValueError(f"invalid or duplicate B+ tree node id: {nid!r}")
+                is_leaf = rec["leaf"]
+                if type(is_leaf) is not bool:
+                    raise ValueError(f"invalid leaf flag for node {nid}: {is_leaf!r}")
+                keys = rec["keys"]
+                values = rec["values"]
+                children = rec["children"]
+                if not (isinstance(keys, list) and isinstance(values, list) and isinstance(children, list)):
+                    raise ValueError(f"invalid lists in B+ tree node {nid}")
+                if is_leaf:
+                    if len(keys) != len(values):
+                        raise ValueError(f"leaf node {nid} keys/values length mismatch")
+                    if children:
+                        raise ValueError(f"leaf node {nid} must not have children")
+                    nodes[nid] = {
+                        "leaf": True,
+                        "keys": list(keys),
+                        "values": [list(rids) for rids in values],
+                        "children": [],
+                        "next": None,
+                    }
+                else:
+                    if len(children) != len(keys) + 1:
+                        raise ValueError(
+                            f"internal node {nid} expected {len(keys) + 1} children, got {len(children)}"
+                        )
+                    if rec["next"] is not None:
+                        raise ValueError(f"internal node {nid} must not have a next link")
+                    nodes[nid] = {
+                        "leaf": False,
+                        "keys": list(keys),
+                        "values": [],
+                        "children": [],
+                        "next": None,
+                    }
+
+            if root_id not in nodes:
+                raise ValueError(f"root_id {root_id!r} not found in B+ tree nodes table")
+
+            # Second pass: resolve child and leaf-next integer references.
+            for rec in raw_nodes:
+                nid = rec["id"]
+                node = nodes[nid]
+                if node["leaf"]:
+                    nxt_id = rec["next"]
+                    if nxt_id is not None:
+                        if type(nxt_id) is not int or nxt_id not in nodes:
+                            raise ValueError(f"leaf node {nid} references invalid next id {nxt_id!r}")
+                        nxt_node = nodes[nxt_id]
+                        if not nxt_node["leaf"]:
+                            raise ValueError(f"leaf node {nid} next id {nxt_id!r} is not a leaf")
+                        node["next"] = nxt_node
+                else:
+                    resolved = []
+                    for cid in rec["children"]:
+                        if type(cid) is not int or cid not in nodes:
+                            raise ValueError(f"internal node {nid} references invalid child id {cid!r}")
+                        resolved.append(nodes[cid])
+                    node["children"] = resolved
+
+            root = nodes[root_id]
+            self._validate_structure(order, root, expected_node_count=len(nodes))
+            self.order = order
+            self.root = root
+            return
+
+        # Backward compatibility with legacy nested-dict snapshots (no "format" field).
+        if fmt is None and "order" in state and "root" in state:
+            order = state["order"]
+            root = state["root"]
+            if type(order) is not int or order < 4:
+                raise ValueError(f"invalid legacy B+ tree order: {order!r}")
+            self._validate_structure(order, root, expected_node_count=None)
+            self.order = order
+            self.root = root
+            return
+
+        raise ValueError(f"unsupported B+ tree serialization format: {fmt!r}")
+
+    @staticmethod
+    def _validate_structure(order, root, expected_node_count=None):
+        """Iteratively validate tree acyclicity, leaf depth, ordering, and leaf chain."""
+        if not isinstance(root, dict):
+            raise ValueError("invalid B+ tree root node")
+        required = {"leaf", "keys", "values", "children", "next"}
+        visited = set()
+        leaf_ids = set()
+        expected_chain = []
+        leaf_depth = None
+        stack = [(root, 0)]
+
+        while stack:
+            node, depth = stack.pop()
+            if not isinstance(node, dict) or not required.issubset(node):
+                raise ValueError("invalid B+ tree node structure")
+            obj_id = id(node)
+            if obj_id in visited:
+                raise ValueError("cycle or shared node detected in B+ tree hierarchy")
+            visited.add(obj_id)
+
+            keys = node["keys"]
+            if not isinstance(keys, list):
+                raise ValueError("invalid keys list in B+ tree node")
+            for i in range(1, len(keys)):
+                if not (keys[i - 1] < keys[i]):
+                    raise ValueError("B+ tree node keys are not strictly sorted")
+
+            if node["leaf"]:
+                if not isinstance(node["values"], list) or len(node["values"]) != len(keys):
+                    raise ValueError("invalid leaf values in B+ tree")
+                if node["children"]:
+                    raise ValueError("leaf node must not contain children")
+                if leaf_depth is None:
+                    leaf_depth = depth
+                elif depth != leaf_depth:
+                    raise ValueError("inconsistent leaf depths in B+ tree")
+                leaf_ids.add(obj_id)
+                expected_chain.append(node)
+            else:
+                children = node["children"]
+                if not isinstance(children, list) or len(children) != len(keys) + 1:
+                    raise ValueError("internal node children count does not match keys")
+                if node["next"] is not None:
+                    raise ValueError("internal node must not have a next link")
+                # Push reversed so leftmost leaf is popped first.
+                for child in reversed(children):
+                    stack.append((child, depth + 1))
+
+        if expected_node_count is not None and len(visited) != expected_node_count:
+            raise ValueError("B+ tree snapshot contains unreachable or orphan nodes")
+
+        # Validate the linked leaf chain iteratively for cycles and leaf order.
+        seen_chain = set()
+        curr = expected_chain[0] if expected_chain else None
+        chain_nodes = []
+        prev_max_key = None
+        while curr is not None:
+            cid = id(curr)
+            if cid in seen_chain:
+                raise ValueError("cycle detected in B+ tree leaf next chain")
+            if cid not in leaf_ids:
+                raise ValueError("leaf next chain points outside tree leaves")
+            seen_chain.add(cid)
+            chain_nodes.append(curr)
+            if curr["keys"]:
+                if prev_max_key is not None and not (prev_max_key < curr["keys"][0]):
+                    raise ValueError("B+ tree leaf chain keys are out of order")
+                prev_max_key = curr["keys"][-1]
+            curr = curr["next"]
+
+        if len(seen_chain) != len(leaf_ids):
+            raise ValueError("B+ tree leaf next chain is broken or missing leaves")
+        for actual, expected in zip(chain_nodes, expected_chain):
+            if actual is not expected:
+                raise ValueError("B+ tree leaf next order does not match tree leaf order")
 
     def insert(self, key, rid):
         split = self._insert(self.root, key, rid)

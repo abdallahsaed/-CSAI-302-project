@@ -29,8 +29,13 @@ IDs and total serialized size for each table/column index. On checkpoint:
 
 On reopen, the catalog directs MiniDB to read and deserialize the saved index
 pages. Older catalogs without `index_storage` remain compatible and rebuild
-indexes from table rows. Pickle is intended only for trusted database files;
-never open a database file supplied by an untrusted party.
+indexes from table rows. As of **M3.1.1**, `BPlusTree` implements custom
+iterative flat-node serialization (`btree-flat-v2`) with integer node IDs so
+large linked-leaf trees (tested through 100,000 sequential keys) do not hit
+Python's recursion limit; genuine legacy nested-dict snapshots remain readable
+and upgrade automatically on the next checkpoint. Pickle is intended only for
+trusted database files; never open a database file supplied by an untrusted
+party.
 
 This is page-backed persistence, but it is a snapshot-based index format,
 not a node-per-page B+ Tree or leveled on-disk LSM implementation. It also

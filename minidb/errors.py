@@ -9,3 +9,9 @@ class BufferPoolFullError(MiniDBError):
 
 class SchemaError(MiniDBError):
     """Invalid schema or a row that does not match its schema."""
+
+class QueryError(MiniDBError):
+    """Base error for query building or execution failures."""
+
+class QueryValidationError(QueryError):
+    """Invalid table, column, operator, operand type, limit, or option."""

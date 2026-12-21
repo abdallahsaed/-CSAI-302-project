@@ -1,0 +1,198 @@
+Running -m unittest discover -v
+test_knn (tests.test_cluster.Distributed.test_knn) ... ok
+test_partial_and_conditional (tests.test_cluster.Distributed.test_partial_and_conditional) ... ok
+test_raft_vote_and_prefix (tests.test_cluster.Distributed.test_raft_vote_and_prefix) ... ok
+test_restart (tests.test_cluster.Distributed.test_restart) ... ok
+test_100k_sequential_keys_checkpoint_close_and_restart (tests.test_large_index_persistence.TestBPlusTreeFlatSerialization.test_100k_sequential_keys_checkpoint_close_and_restart) ... ok
+test_10k_and_50k_sequential_keys_direct_and_db_restart (tests.test_large_index_persistence.TestBPlusTreeFlatSerialization.test_10k_and_50k_sequential_keys_direct_and_db_restart) ... ok
+test_empty_single_leaf_and_multilevel_trees (tests.test_large_index_persistence.TestBPlusTreeFlatSerialization.test_empty_single_leaf_and_multilevel_trees) ... ok
+test_genuine_legacy_snapshot_compatibility (tests.test_large_index_persistence.TestBPlusTreeFlatSerialization.test_genuine_legacy_snapshot_compatibility) ... ok
+test_invalid_serialized_states_rejected (tests.test_large_index_persistence.TestBPlusTreeFlatSerialization.test_invalid_serialized_states_rejected) ... ok
+test_multiple_checkpoints_restarts_and_mutations_both_layouts (tests.test_large_index_persistence.TestBPlusTreeFlatSerialization.test_multiple_checkpoints_restarts_and_mutations_both_layouts) ... ok
+test_no_resource_leaks_on_checkpoint_serialization_failure (tests.test_large_index_persistence.TestBPlusTreeFlatSerialization.test_no_resource_leaks_on_checkpoint_serialization_failure) ... ok
+test_randomized_insertion_and_duplicates_roundtrip (tests.test_large_index_persistence.TestBPlusTreeFlatSerialization.test_randomized_insertion_and_duplicates_roundtrip) ... ok
+test_delete_entry_after_splits (tests.test_m2.TestBPlusTree.test_delete_entry_after_splits) ... ok
+test_duplicate_and_range_after_splits (tests.test_m2.TestBPlusTree.test_duplicate_and_range_after_splits) ... ok
+test_missing_key (tests.test_m2.TestBPlusTree.test_missing_key) ... ok
+test_auto_selection (tests.test_m2.TestIntegratedIndexes.test_auto_selection) ... ok
+test_btree_and_lsm_equality_range_survive_restart_and_mutations (tests.test_m2.TestIntegratedIndexes.test_btree_and_lsm_equality_range_survive_restart_and_mutations) ... ok
+test_checkpoint_reclaims_old_index_pages_and_drop_index (tests.test_m2.TestIntegratedIndexes.test_checkpoint_reclaims_old_index_pages_and_drop_index) ... ok
+test_column_layout (tests.test_m2.TestIntegratedIndexes.test_column_layout) ... ok
+test_fernet_encryption_at_rest (tests.test_m2.TestIntegratedIndexes.test_fernet_encryption_at_rest) ... ok
+test_object_storage_and_codec_hooks (tests.test_m2.TestIntegratedIndexes.test_object_storage_and_codec_hooks) ... ok
+test_persistent_index_pages_recorded_in_catalog (tests.test_m2.TestIntegratedIndexes.test_persistent_index_pages_recorded_in_catalog) ... ok
+test_row_layout (tests.test_m2.TestIntegratedIndexes.test_row_layout) ... ok
+test_compaction_removes_tombstones_and_old_runs (tests.test_m2.TestLSMTree.test_compaction_removes_tombstones_and_old_runs) ... ok
+test_flush_lookup_and_tombstone (tests.test_m2.TestLSMTree.test_flush_lookup_and_tombstone) ... ok
+test_range (tests.test_m2.TestLSMTree.test_range) ... ok
+test_drop_index_after_uncheckpointed_mutations_keeps_remaining_index_consistent (tests.test_m2_regressions.TestIndexCatalogRegressions.test_drop_index_after_uncheckpointed_mutations_keeps_remaining_index_consistent) ... ok
+test_drop_index_and_recreate_with_same_and_different_kind (tests.test_m2_regressions.TestIndexCatalogRegressions.test_drop_index_and_recreate_with_same_and_different_kind) ... ok
+test_drop_index_twice_is_safe_and_reclaims_pages (tests.test_m2_regressions.TestIndexCatalogRegressions.test_drop_index_twice_is_safe_and_reclaims_pages) ... ok
+test_drop_index_with_orphaned_index_storage_reconciles_on_reopen (tests.test_m2_regressions.TestIndexCatalogRegressions.test_drop_index_with_orphaned_index_storage_reconciles_on_reopen)
+Simulate opening a legacy catalog produced by the pre-fix drop_index bug. ... ok
+test_drop_last_index_on_table_cleans_catalog (tests.test_m2_regressions.TestIndexCatalogRegressions.test_drop_last_index_on_table_cleans_catalog) ... ok
+test_drop_nonexistent_index_is_safe_noop (tests.test_m2_regressions.TestIndexCatalogRegressions.test_drop_nonexistent_index_is_safe_noop) ... ok
+test_drop_one_of_multiple_indexes_keeps_others_and_unrelated_table (tests.test_m2_regressions.TestIndexCatalogRegressions.test_drop_one_of_multiple_indexes_keeps_others_and_unrelated_table) ... ok
+test_drop_persisted_btree_index_and_reopen_before_close (tests.test_m2_regressions.TestIndexCatalogRegressions.test_drop_persisted_btree_index_and_reopen_before_close) ... ok
+test_drop_persisted_lsm_index_and_reopen_before_close (tests.test_m2_regressions.TestIndexCatalogRegressions.test_drop_persisted_lsm_index_and_reopen_before_close) ... ok
+test_drop_table_with_indexes_reclaims_pages_and_preserves_other_table (tests.test_m2_regressions.TestIndexCatalogRegressions.test_drop_table_with_indexes_reclaims_pages_and_preserves_other_table) ... ok
+test_index_consistency_after_inserts_updates_and_deletes_both_layouts (tests.test_m2_regressions.TestIndexCatalogRegressions.test_index_consistency_after_inserts_updates_and_deletes_both_layouts) ... ok
+test_multiple_checkpoint_and_restart_cycles_and_page_reuse (tests.test_m2_regressions.TestIndexCatalogRegressions.test_multiple_checkpoint_and_restart_cycles_and_page_reuse) ... ok
+test_partial_index_storage_rebuilds_missing_index_definition (tests.test_m2_regressions.TestIndexCatalogRegressions.test_partial_index_storage_rebuilds_missing_index_definition)
+If indexes has a definition missing from index_storage, reopen rebuilds it. ... ok
+test_all_comparison_operators_between_in_and_duplicates (tests.test_m31_query.TestM31QueryAndExecution.test_all_comparison_operators_between_in_and_duplicates) ... ok
+test_batch_sizes_and_partial_final_batch (tests.test_m31_query.TestM31QueryAndExecution.test_batch_sizes_and_partial_final_batch) ... ok
+test_early_termination_leaves_zero_pinned_pages (tests.test_m31_query.TestM31QueryAndExecution.test_early_termination_leaves_zero_pinned_pages) ... ok
+test_index_vs_scan_equivalence_btree_and_lsm (tests.test_m31_query.TestM31QueryAndExecution.test_index_vs_scan_equivalence_btree_and_lsm) ... ok
+test_limit_zero_limit_first_count_and_empty_table (tests.test_m31_query.TestM31QueryAndExecution.test_limit_zero_limit_first_count_and_empty_table) ... ok
+test_model_mapping_and_table_name_queries (tests.test_m31_query.TestM31QueryAndExecution.test_model_mapping_and_table_name_queries) ... ok
+test_multiple_and_conditions_and_non_projected_filters (tests.test_m31_query.TestM31QueryAndExecution.test_multiple_and_conditions_and_non_projected_filters) ... ok
+test_query_reuse_without_shared_mutable_state (tests.test_m31_query.TestM31QueryAndExecution.test_query_reuse_without_shared_mutable_state) ... ok
+test_randomized_differential_against_python_reference (tests.test_m31_query.TestM31QueryAndExecution.test_randomized_differential_against_python_reference) ... ok
+test_retail_integration_queries_and_stats (tests.test_m31_query.TestM31QueryAndExecution.test_retail_integration_queries_and_stats) ... ok
+test_select_where_backward_compatibility (tests.test_m31_query.TestM31QueryAndExecution.test_select_where_backward_compatibility) ... ok
+test_validation_errors_and_sql_injection_safety (tests.test_m31_query.TestM31QueryAndExecution.test_validation_errors_and_sql_injection_safety) ... ok
+test_deterministic_generation (tests.test_m31_retail.TestRetailDomain.test_deterministic_generation) ... ok
+test_generated_data_satisfies_all_invariants (tests.test_m31_retail.TestRetailDomain.test_generated_data_satisfies_all_invariants) ... ok
+test_invalid_config_rejected (tests.test_m31_retail.TestRetailDomain.test_invalid_config_rejected) ... ok
+test_populate_persist_and_validate_both_layouts (tests.test_m31_retail.TestRetailDomain.test_populate_persist_and_validate_both_layouts) ... ok
+test_populate_refuses_to_overwrite_existing_tables (tests.test_m31_retail.TestRetailDomain.test_populate_refuses_to_overwrite_existing_tables) ... ok
+test_validator_catches_bad_data (tests.test_m31_retail.TestRetailDomain.test_validator_catches_bad_data) ... ok
+test_chain (tests.test_plans.Plans.test_chain) ... ok
+test_duplicate_and_first (tests.test_plans.Plans.test_duplicate_and_first) ... ok
+test_empty_and_invalid (tests.test_plans.Plans.test_empty_and_invalid) ... ok
+test_optimizer (tests.test_plans.Plans.test_optimizer) ... ok
+test_random (tests.test_plans.Plans.test_random) ... ok
+test_tpch (tests.test_plans.Plans.test_tpch) ... ok
+test_hit_miss_counters_and_writeback (tests.test_storage.TestBufferPool.test_hit_miss_counters_and_writeback) ... ok
+test_reconfigure_keeps_data (tests.test_storage.TestBufferPool.test_reconfigure_keeps_data) ... ok
+test_unpin_errors_and_flush (tests.test_storage.TestBufferPool.test_unpin_errors_and_flush) ... ok
+test_free_list_reuse_and_counters (tests.test_storage.TestDisk.test_free_list_reuse_and_counters) ... ok
+test_page_size_mismatch_rejected (tests.test_storage.TestDisk.test_page_size_mismatch_rejected) ... ok
+test_roundtrip_and_restart (tests.test_storage.TestDisk.test_roundtrip_and_restart) ... ok
+test_unwritten_page_reads_zero_and_bad_ids (tests.test_storage.TestDisk.test_unwritten_page_reads_zero_and_bad_ids) ... ok
+test_clock_second_chance (tests.test_storage.TestPolicies.test_clock_second_chance) ... ok
+test_fifo_ignores_hits (tests.test_storage.TestPolicies.test_fifo_ignores_hits) ... ok
+test_lru_evicts_least_recent (tests.test_storage.TestPolicies.test_lru_evicts_least_recent) ... ok
+test_mru_evicts_most_recent (tests.test_storage.TestPolicies.test_mru_evicts_most_recent) ... ok
+test_pinned_never_evicted (tests.test_storage.TestPolicies.test_pinned_never_evicted) ... ok
+test_unknown_policy (tests.test_storage.TestPolicies.test_unknown_policy) ... ok
+test_full_page_and_compaction (tests.test_storage.TestSlottedPage.test_full_page_and_compaction) ... ok
+test_insert_get_delete_reuse (tests.test_storage.TestSlottedPage.test_insert_get_delete_reuse) ... ok
+test_update_in_place_grow_and_overflow (tests.test_storage.TestSlottedPage.test_update_in_place_grow_and_overflow) ... ok
+test_crud_all_layouts (tests.test_storage.TestTables.test_crud_all_layouts) ... ok
+test_drop_table_frees_pages (tests.test_storage.TestTables.test_drop_table_frees_pages) ... ok
+test_random_differential_against_model (tests.test_storage.TestTables.test_random_differential_against_model)
+Row table, column table and a Python dict must agree after random ops + restarts. ... ok
+test_restart_persistence (tests.test_storage.TestTables.test_restart_persistence) ... ok
+test_results_independent_of_policy_and_pool_size (tests.test_storage.TestTables.test_results_independent_of_policy_and_pool_size) ... ok
+test_unicode_and_empty_text (tests.test_storage.TestTables.test_unicode_and_empty_text) ... ok
+test_validation (tests.test_storage.TestTables.test_validation) ... ok
+test_checkpoint_and_tail (tests.test_transactions.TxTests.test_checkpoint_and_tail) ... ok
+test_crashes (tests.test_transactions.TxTests.test_crashes) ... ok
+test_cycle (tests.test_transactions.TxTests.test_cycle) ... ok
+test_interrupted_undo (tests.test_transactions.TxTests.test_interrupted_undo) ... ok
+test_levels (tests.test_transactions.TxTests.test_levels) ... ok
+test_parallel (tests.test_transactions.TxTests.test_parallel) ... ok
+test_relational_snapshot (tests.test_transactions.TxTests.test_relational_snapshot) ... ok
+test_timeout (tests.test_transactions.TxTests.test_timeout) ... ok
+test_torn_tail (tests.test_transactions.TxTests.test_torn_tail) ... ok
+
+----------------------------------------------------------------------
+Ran 95 tests in 5.152s
+
+OK
+Running demo.py --dir /tmp/tmpb49tggk3/verify
+
+=== 1. create + load (same data in a row table and a column table) ====
+  orders_row {'layout': 'row', 'rows': 20000, 'pages': 221, 'bytes': 905216}
+  orders_col {'layout': 'column', 'rows': 20000, 'pages': 203, 'bytes': 831488}
+
+=== 2. queries (identical answers from both layouts) ==================
+  [row   ] point get -> (42, 165, 'electronics', 4, 36.03)   revenue=9,092,355.73   #books=5040
+  [column] point get -> (42, 165, 'electronics', 4, 36.03)   revenue=9,092,355.73   #books=5040
+
+=== 3. modify: update + delete ========================================
+  row count after delete: 19999 19999
+
+=== 4. buffer pool: same cold scan with each replacement policy (pool=64 frames)
+  policy  hit ratio  page reads
+  lru         0.0%         442
+  fifo        0.0%         442
+  clock       0.0%         442
+  mru        14.5%         378
+
+=== 5. persistence: close, reopen, verify =============================
+  tables after restart: ['orders_col', 'orders_row']  data identical: True
+  file size: 1.66 MiB
+Running demo_m2_retail.py
+B+ Tree: btree
+LSM Tree: lsm
+Product 103: [((1, 2), (103, 'Monitor', 'Displays', 180.0, 12))]
+IDs 101..103: [((1, 0), (101, 'Keyboard', 'Accessories', 35.0, 20)), ((1, 1), (102, 'Mouse', 'Accessories', 15.0, 50)), ((1, 2), (103, 'Monitor', 'Displays', 180.0, 12))]
+Accessories: [((1, 3), (104, 'USB Cable', 'Accessories', 5.0, 100)), ((1, 1), (102, 'Mouse', 'Accessories', 15.0, 50)), ((1, 0), (101, 'Keyboard', 'Accessories', 35.0, 20))]
+Object round trip: b'demo-image-bytes'
+Index stats: {'indexed_columns': 2, 'reads': 3, 'writes': 4, 'indexes': {'product_id': 'btree', 'category': 'lsm'}}
+Running demo_m31.py
+
+=== 1. Create isolated DB, retail schema, sample data & M2 indexes ====
+  generated & validated: {'valid': True, 'counts': {'customers': 100, 'products': 250, 'orders': 400, 'order_items': 1203, 'inventory': 440}, 'products_covered_in_inventory': 250}
+  product indexes: {'product_id': 'btree', 'category': 'lsm', 'price': 'btree'}
+  order indexes  : {'order_id': 'btree', 'customer_id': 'btree', 'status': 'lsm'}
+
+=== 2. Model-based ORM query (returns Product instances) ==============
+  Product(product_id=234, name='Classic Backpack 234', category='Electronics', price=855.99)
+  Product(product_id=215, name='Deluxe Headphones 215', category='Electronics', price=1469.84)
+  Product(product_id=210, name='Modern Sensor 210', category='Electronics', price=2040.16)
+  Product(product_id=194, name='Portable Keyboard 194', category='Electronics', price=2137.41)
+  Product(product_id=193, name='Smart Keyboard 193', category='Electronics', price=1159.91)
+  stats: {'access_method': 'index_eq', 'index_type': 'lsm', 'index_column': 'category', 'batch_size': 1024, 'batches_processed': 1, 'input_records': 40, 'output_records': 5, 'execution_time_ms': 1.051298999982464}
+
+=== 3. Projected SELECT (returns dicts, filters on non-projected col) ==
+  {'name': 'Eco Monitor 5', 'price': 812.95}
+  {'name': 'Portable Headphones 6', 'price': 258.16}
+  {'name': 'Classic Notebook 67', 'price': 766.71}
+  {'name': 'Eco Headphones 73', 'price': 104.82}
+  {'name': 'Modern Backpack 86', 'price': 676.18}
+  stats: {'access_method': 'table_scan', 'index_type': None, 'index_column': None, 'batch_size': 64, 'batches_processed': 2, 'input_records': 128, 'output_records': 5, 'execution_time_ms': 0.22301900003185438}
+
+=== 4. Multi-condition AND + BETWEEN query ============================
+  matching delivered orders (1000..5000): 12
+  first match: Order(order_id=275, customer_id=53, order_date='2024-08-20', status='delivered', total=4319.65)
+  stats: {'access_method': 'index_eq', 'index_type': 'lsm', 'index_column': 'status', 'batch_size': 1024, 'batches_processed': 1, 'input_records': 87, 'output_records': 1, 'execution_time_ms': 3.3426869999857445}
+
+=== 5. IN membership query ============================================
+  customers in North/East: 43
+  sample: Customer(customer_id=7, name='Hana Taha', email='hana.taha.7@retail.local', region='North')
+
+=== 6. Indexed vs full-scan equivalence ===============================
+  scan count=6 (table_scan, 1 batch(es), 0.188 ms)
+  idx  count=6 (index_eq/lsm, 1 batch(es), 0.879 ms)
+  exact multiset equivalence: True
+
+=== 7. Invalid query rejection & SQL-injection safety =================
+  rejected [unknown column]: unknown column 'bad_col'; available columns: ['product_id', 'name', 'category', 'price']
+  rejected [bad operator]: unsupported operator 'LIKE'; allowed operators: ('=', '!=', '>', '>=', '<', '<=', 'BETWEEN', 'IN')
+  rejected [wrong type]: column 'product_id' (INT) expects a 64-bit int operand, got 'not-an-int'
+  rejected [bad batch_size]: batch_size must be a positive int, got 0
+  rejected [missing table]: unknown table 'products; DROP TABLE products'
+  SQL-like literal result count: 0 (stored data untouched)
+
+=== 8. Persistence across close and reopen ============================
+  reopened validation: True {'customers': 100, 'products': 250, 'orders': 400, 'order_items': 1203, 'inventory': 440}
+  product count before=250, after=250, identical=True
+  pinned buffer frames: 0
+Running demo_advanced.py
+Q 1 lineitem -> scan [scan=6005, no usable index] [('A', 'F', 37474, Decimal('37569624.64'), Decimal('35676192.097'), Decimal('37101416.222424'), Decimal('25.35453315290933694181326116'), Decimal('25419.23182679296346414073072'), Decimal('0.05086603518267929634641407307'), 1478), ('N', 'F', 1041, Decimal('1041301.07'), Decimal('999060.898'), Decimal('1036450.80228'), Decimal('27.39473684210526315789473684'), Decimal('27402.65973684210526315789474'), Decimal('0.04289473684210526315789473684'), 38), ('N', 'O', 75168, Decimal('75384955.37'), Decimal('71653166.3034'), Decimal('74498798.133073'), Decimal('25.55865351921115266916014961'), Decimal('25632.42277116626997619857191'), Decimal('0.04969738184291057463447806868'), 2941), ('R', 'F', 36511, Decimal('36570841.24'), Decimal('34738472.8758'), Decimal('36169060.112193'), Decimal('25.05902539464653397391901167'), Decimal('25100.09693891557995881949211'), Decimal('0.05002745367192862045298558682'), 1457)]
+Q 6 lineitem -> scan [scan=6005, no usable index] 77949.9186
+After leader loss, nearest product: [(0.0, '42')]
+customers -> scan [scan=1, no usable index]
+  + orders -> scan [scan=1, no usable index]
+  -> nested_loop customers.customer_id = orders.customer_id (build=left, nested=1, hash=12)
+  + order_items -> scan [scan=1, no usable index]
+  -> nested_loop orders.order_id = order_items.order_id (build=left, nested=1, hash=12)
+  + products -> scan [scan=1, no usable index]
+  -> nested_loop order_items.product_id = products.product_id (build=left, nested=1, hash=12)
+[{'customers.name': 'Ali', 'products.name': 'Keyboard', 'orders.total': 35.0}]
+PASS
+All requested checks passed.

@@ -32,7 +32,12 @@ class Database:
         self._wrappers = {}
         self._index_storage = {}
         self.objects = ObjectStore(path, object_codec)
-        self._load_catalog()
+        try:
+            self._load_catalog()
+        except Exception:
+            if not self.disk._f.closed:
+                self.disk._f.close()
+            raise
 
     def _load_catalog(self):
         if not os.path.exists(self.catalog_path):
@@ -49,13 +54,18 @@ class Database:
             self.index_managers[name] = manager
             definitions = cat.get("indexes", {}).get(name, {})
             stored = cat.get("index_storage", {}).get(name, {})
-            if stored:
-                for col, meta in stored.items():
+            for col, definition in definitions.items():
+                meta = stored.get(col)
+                if meta is not None:
                     payload = self._read_index_blob(meta)
                     manager.indexes[col] = pickle.loads(payload)
-                    manager.definitions[col] = definitions[col]
-            else:
-                manager.rebuild(definitions)
+                    manager.definitions[col] = definition
+                else:
+                    manager.create(
+                        col,
+                        definition.get("requested", definition.get("kind", "auto")),
+                        definition.get("workload"),
+                    )
 
     def _save_catalog(self):
         cat = {
@@ -105,23 +115,36 @@ class Database:
         # Persist each index as a sequence of ordinary DiskManager pages. The
         # catalog is replaced only after all index pages are flushed and synced.
         old_storage = getattr(self, "_index_storage", {})
-        new_storage = {}
+        # Serialize all indexes before allocating/writing any snapshot pages so
+        # a serialization error cannot leave orphan pages or dirty pool state.
+        serialized = []
         for table_name, manager in self.index_managers.items():
-            table_meta = {}
             for column, index in manager.indexes.items():
                 blob = pickle.dumps(index, protocol=pickle.HIGHEST_PROTOCOL)
-                table_meta[column] = self._write_index_blob(blob)
-            if table_meta: new_storage[table_name] = table_meta
+                serialized.append((table_name, column, blob))
+
+        new_storage = {}
+        for table_name, column, blob in serialized:
+            new_storage.setdefault(table_name, {})[column] = self._write_index_blob(blob)
         self._index_storage = new_storage
         self.pool.flush_all()
         self.disk.sync()
         self._save_catalog()
         # Old pages are reclaimed only after the new catalog is durable.
-        for table_meta in old_storage.values():
-            for meta in table_meta.values():
-                for pid in meta.get("page_ids", []):
-                    if not any(pid in m.get("page_ids", []) for tm in new_storage.values() for m in tm.values()):
-                        self.pool.delete_page(pid)
+        live_pids = {
+            pid
+            for table_meta in new_storage.values()
+            for meta in table_meta.values()
+            for pid in meta.get("page_ids", [])
+        }
+        old_pids = {
+            pid
+            for table_meta in old_storage.values()
+            for meta in table_meta.values()
+            for pid in meta.get("page_ids", [])
+        }
+        for pid in old_pids - live_pids:
+            self.pool.delete_page(pid)
         self.disk.sync()
 
     def close(self):
@@ -195,11 +218,22 @@ class Database:
             return self.index_managers[table_name].stats()
         return {name: manager.stats() for name, manager in self.index_managers.items()}
 
+    def query(self, target):
+        """Return a lazy, validated Query builder for a table name or Model class."""
+        from .query.builder import Query
+        return Query(self, target)
+
     def drop_index(self, table_name, column):
         manager = self.index_managers[table_name]
+        had_index = column in manager.indexes or column in manager.definitions
+        had_storage = column in self._index_storage.get(table_name, {})
+        if not (had_index or had_storage):
+            return
         manager.indexes.pop(column, None)
         manager.definitions.pop(column, None)
-        self._save_catalog()
+        # Checkpoint keeps persisted catalog, remaining index snapshots, and table
+        # metadata consistent, and frees dropped index pages only after swap.
+        self.checkpoint()
 
     def drop_table(self, name):
         t = self.table(name)

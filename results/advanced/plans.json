@@ -1,0 +1,382 @@
+{
+  "M3 Q1": "lineitem -> scan [scan=6005, no usable index]\n[('A', 'F', Decimal('37474'), Decimal('37569624.64'), Decimal('35676192.0970'), Decimal('37101416.222424'), Decimal('25.35453315290933694181326116'), Decimal('25419.23182679296346414073072'), Decimal('0.05086603518267929634641407307'), 1478), ('N', 'F', Decimal('1041'), Decimal('1041301.07'), Decimal('999060.8980'), Decimal('1036450.802280'), Decimal('27.39473684210526315789473684'), Decimal('27402.65973684210526315789474'), Decimal('0.04289473684210526315789473684'), 38), ('N', 'O', Decimal('75168'), Decimal('75384955.37'), Decimal('71653166.3034'), Decimal('74498798.133073'), Decimal('25.55865351921115266916014961'), Decimal('25632.42277116626997619857191'), Decimal('0.04969738184291057463447806868'), 2941), ('R', 'F', Decimal('36511'), Decimal('36570841.24'), Decimal('34738472.8758'), Decimal('36169060.112193'), Decimal('25.05902539464653397391901167'), Decimal('25100.09693891557995881949211'), Decimal('0.05002745367192862045298558682'), 1457)]",
+  "M3 Q6": "lineitem -> scan [scan=6005, no usable index]\n77949.9186",
+  "M3 2-uniform-128 nested_loop": "customers -> scan [scan=2, no usable index]\n  + orders -> scan [scan=20, no usable index]\n  -> nested_loop customers.id = orders.cid (build=left, nested=40, hash=52)",
+  "2-uniform-128nested_loop counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "nested_loop",
+      "build": "left",
+      "loop_cost": 40,
+      "hash_cost": 52,
+      "comparisons": 40,
+      "probes": 0,
+      "build_rows": 0,
+      "output": 20
+    }
+  ],
+  "M3 2-uniform-128 hash": "customers -> scan [scan=2, no usable index]\n  + orders -> scan [scan=20, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=40, hash=52)",
+  "2-uniform-128hash counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 40,
+      "hash_cost": 52,
+      "comparisons": 0,
+      "probes": 20,
+      "build_rows": 2,
+      "output": 20,
+      "keys": 2
+    }
+  ],
+  "M3 2-uniform-128 auto": "customers -> scan [scan=2, no usable index]\n  + orders -> scan [scan=20, no usable index]\n  -> nested_loop customers.id = orders.cid (build=left, nested=40, hash=52)",
+  "2-uniform-128auto counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "nested_loop",
+      "build": "left",
+      "loop_cost": 40,
+      "hash_cost": 52,
+      "comparisons": 40,
+      "probes": 0,
+      "build_rows": 0,
+      "output": 20
+    }
+  ],
+  "M3 100-uniform-128 nested_loop": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> nested_loop customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-uniform-128nested_loop counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "nested_loop",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 100000,
+      "probes": 0,
+      "build_rows": 0,
+      "output": 1000
+    }
+  ],
+  "M3 100-uniform-128 hash": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-uniform-128hash counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 0,
+      "probes": 1000,
+      "build_rows": 100,
+      "output": 1000,
+      "keys": 100
+    }
+  ],
+  "M3 100-uniform-128 auto": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-uniform-128auto counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 0,
+      "probes": 1000,
+      "build_rows": 100,
+      "output": 1000,
+      "keys": 100
+    }
+  ],
+  "M3 500-uniform-128 nested_loop": "customers -> scan [scan=500, no usable index]\n  + orders -> scan [scan=5000, no usable index]\n  -> nested_loop customers.id = orders.cid (build=left, nested=2500000, hash=11008)",
+  "500-uniform-128nested_loop counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "nested_loop",
+      "build": "left",
+      "loop_cost": 2500000,
+      "hash_cost": 11008,
+      "comparisons": 2500000,
+      "probes": 0,
+      "build_rows": 0,
+      "output": 5000
+    }
+  ],
+  "M3 500-uniform-128 hash": "customers -> scan [scan=500, no usable index]\n  + orders -> scan [scan=5000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=2500000, hash=11008)",
+  "500-uniform-128hash counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 2500000,
+      "hash_cost": 11008,
+      "comparisons": 0,
+      "probes": 5000,
+      "build_rows": 500,
+      "output": 5000,
+      "keys": 500
+    }
+  ],
+  "M3 500-uniform-128 auto": "customers -> scan [scan=500, no usable index]\n  + orders -> scan [scan=5000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=2500000, hash=11008)",
+  "500-uniform-128auto counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 2500000,
+      "hash_cost": 11008,
+      "comparisons": 0,
+      "probes": 5000,
+      "build_rows": 500,
+      "output": 5000,
+      "keys": 500
+    }
+  ],
+  "M3 1000-uniform-128 nested_loop": "customers -> scan [scan=1000, no usable index]\n  + orders -> scan [scan=10000, no usable index]\n  -> nested_loop customers.id = orders.cid (build=left, nested=10000000, hash=22008)",
+  "1000-uniform-128nested_loop counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "nested_loop",
+      "build": "left",
+      "loop_cost": 10000000,
+      "hash_cost": 22008,
+      "comparisons": 10000000,
+      "probes": 0,
+      "build_rows": 0,
+      "output": 10000
+    }
+  ],
+  "M3 1000-uniform-128 hash": "customers -> scan [scan=1000, no usable index]\n  + orders -> scan [scan=10000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=10000000, hash=22008)",
+  "1000-uniform-128hash counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 10000000,
+      "hash_cost": 22008,
+      "comparisons": 0,
+      "probes": 10000,
+      "build_rows": 1000,
+      "output": 10000,
+      "keys": 1000
+    }
+  ],
+  "M3 1000-uniform-128 auto": "customers -> scan [scan=1000, no usable index]\n  + orders -> scan [scan=10000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=10000000, hash=22008)",
+  "1000-uniform-128auto counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 10000000,
+      "hash_cost": 22008,
+      "comparisons": 0,
+      "probes": 10000,
+      "build_rows": 1000,
+      "output": 10000,
+      "keys": 1000
+    }
+  ],
+  "M3 id scan": "orders -> scan [scan=10000, btree(id)=213.29]",
+  "M3 id index": "orders -> btree(id) [scan=10000, btree(id)=213.29]",
+  "M3 id auto": "orders -> btree(id) [scan=10000, btree(id)=213.29]",
+  "M3 100-skew-128 nested_loop": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> nested_loop customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-skew-128nested_loop counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "nested_loop",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 100000,
+      "probes": 0,
+      "build_rows": 0,
+      "output": 1000
+    }
+  ],
+  "M3 100-skew-128 hash": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-skew-128hash counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 0,
+      "probes": 1000,
+      "build_rows": 100,
+      "output": 1000,
+      "keys": 100
+    }
+  ],
+  "M3 100-skew-128 auto": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-skew-128auto counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 0,
+      "probes": 1000,
+      "build_rows": 100,
+      "output": 1000,
+      "keys": 100
+    }
+  ],
+  "M3 100-sparse-128 nested_loop": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> nested_loop customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-sparse-128nested_loop counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "nested_loop",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 100000,
+      "probes": 0,
+      "build_rows": 0,
+      "output": 105
+    }
+  ],
+  "M3 100-sparse-128 hash": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-sparse-128hash counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 0,
+      "probes": 1000,
+      "build_rows": 100,
+      "output": 105,
+      "keys": 100
+    }
+  ],
+  "M3 100-sparse-128 auto": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-sparse-128auto counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 0,
+      "probes": 1000,
+      "build_rows": 100,
+      "output": 105,
+      "keys": 100
+    }
+  ],
+  "M3 100-uniform-16 nested_loop": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> nested_loop customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-uniform-16nested_loop counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "nested_loop",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 100000,
+      "probes": 0,
+      "build_rows": 0,
+      "output": 1000
+    }
+  ],
+  "M3 100-uniform-16 hash": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-uniform-16hash counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 0,
+      "probes": 1000,
+      "build_rows": 100,
+      "output": 1000,
+      "keys": 100
+    }
+  ],
+  "M3 100-uniform-16 auto": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-uniform-16auto counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 0,
+      "probes": 1000,
+      "build_rows": 100,
+      "output": 1000,
+      "keys": 100
+    }
+  ],
+  "M3 100-uniform-1024 nested_loop": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> nested_loop customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-uniform-1024nested_loop counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "nested_loop",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 100000,
+      "probes": 0,
+      "build_rows": 0,
+      "output": 1000
+    }
+  ],
+  "M3 100-uniform-1024 hash": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-uniform-1024hash counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 0,
+      "probes": 1000,
+      "build_rows": 100,
+      "output": 1000,
+      "keys": 100
+    }
+  ],
+  "M3 100-uniform-1024 auto": "customers -> scan [scan=100, no usable index]\n  + orders -> scan [scan=1000, no usable index]\n  -> hash customers.id = orders.cid (build=left, nested=100000, hash=2208)",
+  "100-uniform-1024auto counters": [
+    {
+      "left": "customers.id",
+      "right": "orders.cid",
+      "algorithm": "hash",
+      "build": "left",
+      "loop_cost": 100000,
+      "hash_cost": 2208,
+      "comparisons": 0,
+      "probes": 1000,
+      "build_rows": 100,
+      "output": 1000,
+      "keys": 100
+    }
+  ]
+}

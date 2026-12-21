@@ -1,5 +1,20 @@
 # MiniDB
 
+## Current build | M3 through M5
+
+Start with [the implementation and test guide](docs/M3-M5.md). Use Python 3.12 from this directory.
+
+```powershell
+python -m pip install -r requirements.txt
+python verify.py
+python demo_advanced.py
+python -m bench.advanced
+```
+
+The distributed demo uses separate local processes. Transactions require the managed Store API. See the guide for the logical recovery and Raft scope, results, known limitations and the corrected M3.1 rates. See [verification](results/advanced/verification.txt) for the included run. The original milestone notes below describe earlier builds.
+
+## Original milestone notes
+
 A database storage engine built from scratch in Python for **CSAI 302** (Milestones 1 & 2).
 No SQLite, PostgreSQL or any other database sits underneath: MiniDB manages its own pages on disk, its own buffer pool, its own table layouts and its own indexes.
 
@@ -32,7 +47,10 @@ No SQLite, PostgreSQL or any other database sits underneath: MiniDB manages its 
 |---|---|---|
 | **M1 – Storage Engine Foundation** | Paged persistent storage, buffer pool with configurable replacement policies, row-oriented and column-oriented tables | Complete |
 | **M2 – Advanced Indexing & Object Storage** | B+ Tree and LSM Tree secondary indexes, workload-based index selection, object store with optional encryption | Complete |
-| M3–M6 | Query engine, transactions/WAL/ARIES, distributed storage, full integration | Not part of this package |
+| **M3.0 – Pre-M3 Audit & Stabilization** | Index catalog consistency fix (`drop_index()`/`checkpoint()`/`_load_catalog()`), 13 regression tests, M3 preparation report | Complete |
+| **M3.1 – Retail Schema, ORM & Vectorized SELECT** | Reusable 5-table retail domain, declarative `Model` ORM, lazy validated `Query` builder, columnar `RecordBatch` execution with M2 index integration | Complete |
+| **M3.1.1 – Large Index Persistence Stabilization** | Iterative flat `BPlusTree` serialization (`btree-flat-v2`), legacy snapshot compatibility, pre-serialization checkpoint safety, corrected benchmarks + 8 SVG charts | Complete |
+| M3.2–M6 | JOINs, cost-based optimizer/`EXPLAIN`, transactions/WAL/ARIES, distributed storage, full integration | Not yet implemented |
 
 The demo domain is **retail orders**: products, orders and inventory.
 
@@ -110,9 +128,10 @@ python -m pip install -r requirements.txt
 Verify the installation:
 
 ```bash
-python -m unittest discover -s tests -v    # 37 tests
+python -m unittest discover -s tests -v    # 76 tests (M1 + M2 + M3.0 + M3.1 + M3.1.1)
 python demo.py                             # M1 end-to-end demo
 python demo_m2_retail.py                   # M2 retail indexing demo
+python demo_m31.py                         # M3.1 retail ORM & vectorized SELECT demo
 ```
 
 ---
@@ -171,6 +190,39 @@ db.drop_index("products", "category")
 ```
 
 Indexes are kept in sync automatically when you insert, update or delete through the table object.
+
+### M3.1 – Retail schema, custom ORM & batch SELECT
+
+```python
+from minidb import Database
+from minidb.retail import Product, RetailConfig, populate_retail_db
+
+db = Database("retail_m31")
+populate_retail_db(db, RetailConfig(customers=100, products=250, orders=400, seed=302), layout="column")
+
+# Model-based query (returns Product instances)
+expensive = (
+    db.query(Product)
+    .filter("category", "=", "Electronics")
+    .filter("price", ">=", 500.0)
+    .limit(5)
+    .all()
+)
+
+# Projected query (returns dicts, filters on non-projected columns)
+rows = (
+    db.query("products")
+    .select("name", "price")
+    .filter("category", "IN", ["Books", "Sports"])
+    .filter("price", "BETWEEN", (10.0, 200.0))
+    .batch_size(1024)
+    .execution_mode("scan")   # "auto" | "scan" | "index"
+    .all()
+)
+db.close()
+```
+
+Supported operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `BETWEEN`, `IN` (AND-connected, validated against schema metadata with zero `eval`/`exec`).
 
 ### Object storage and encryption
 
@@ -371,6 +423,10 @@ This package covers M1 and M2 only. Known boundaries:
 | [`docs/M2_DESIGN.md`](docs/M2_DESIGN.md) | Index architecture, page format, encryption, limitations |
 | [`docs/M2_REPORT.md`](docs/M2_REPORT.md) | Rubric mapping and M2 benchmark interpretation |
 | [`docs/M2_STATUS.md`](docs/M2_STATUS.md) | Implementation status and boundaries |
+| [`docs/M3_PREPARATION_REPORT.md`](docs/M3_PREPARATION_REPORT.md) | M3.0 audit, `drop_index()` root-cause fix, and M3 readiness report |
+| [`docs/M3_1_DESIGN.md`](docs/M3_1_DESIGN.md) | M3.1 retail schema, ORM, validation, batch execution, and Mermaid architecture |
+| [`docs/M3_1_REPORT.md`](docs/M3_1_REPORT.md) | M3.1 correctness verification, benchmark results, limitations, and rubric mapping |
+| [`docs/M3_1_1_STABILIZATION_REPORT.md`](docs/M3_1_1_STABILIZATION_REPORT.md) | M3.1.1 `BPlusTree` flat iterative serialization fix, 100k stress test, corrected benchmarks & SVG charts |
 | [`results/summary.md`](results/summary.md) | Full M1 benchmark tables |
 | [`M1_M2_COMPLETION_CHECKLIST.md`](M1_M2_COMPLETION_CHECKLIST.md) | Milestone checklist |
 | [`M2_START_HERE.md`](M2_START_HERE.md) | Quick run instructions |
